@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'"><link rel="icon" href="data:,"><title>SourceClub · Team review</title><style>body{margin:0;color:#fff;background:#052c38;display:grid;min-height:100svh;place-items:center;font:16px/1.6 system-ui}main{margin:28px;max-width:450px}strong{font-weight:500;letter-spacing:.15em}span{color:#f0c579}h1{margin:30px 0 16px;font:normal clamp(36px,5vw,54px)/1.12 Georgia}p{margin:0;color:#d9ebe7}</style></head><body><main><strong>SOURCE<span>CLUB</span></strong><section role="status"><h1>Team review</h1><p>Use the complete link from your invitation to open this preview.</p></section></main><script>(async function(file){
+const ticket=location.hash.match(/^#([A-Za-z0-9_-]{32})(?:\/|$)/)?.[1]
+if(!ticket||window.self!==window.top)return
+const p=document.querySelector('p')
+p.textContent='Opening your private preview…'
+try{
+const response=await fetch(file,{credentials:"omit",referrerPolicy:"no-referrer"})
+if(!response.ok)throw Error()
+const data=new Uint8Array(await response.arrayBuffer())
+const raw=await crypto.subtle.importKey("raw",new TextEncoder().encode(ticket),"PBKDF2",false,["deriveKey"])
+const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:data.slice(0,16),iterations:150000,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["decrypt"])
+const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:data.slice(16,28)},key,data.slice(28))
+const markup=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
+document.open()
+document.write(markup)
+document.close()
+}catch{p.textContent="We couldn’t open this preview. Use the complete team link in a current browser and try again."}
+})("preview-376b404b07c9.bin")</script></body></html>
